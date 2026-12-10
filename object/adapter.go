@@ -85,6 +85,14 @@ func sqliteDBPath() string {
 func resolveDatabase(driverName, dataSourceName string) (string, string) {
 	dbName := conf.GetConfigString("dbName")
 
+	// An explicit SQLite path means the operator wants SQLite, even inside Docker
+	// where the default MySQL host is rewritten and no longer matches the default.
+	if p := os.Getenv("OPENAGENT_SQLITE_PATH"); p != "" {
+		dsn := sqliteDBPath()
+		fmt.Printf("OpenAgent: OPENAGENT_SQLITE_PATH set, using SQLite [dsn=%s]\n", dsn)
+		return "sqlite3", dsn
+	}
+
 	if driverName != "mysql" || dataSourceName != defaultMySQLDataSourceName {
 		fmt.Printf("OpenAgent: connecting to database [driver=%s, dsn=%s, db=%s]\n", driverName, maskDSN(dataSourceName), dbName)
 		return driverName, dataSourceName

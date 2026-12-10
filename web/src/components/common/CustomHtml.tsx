@@ -20,6 +20,15 @@ export function CustomHtml({html, className, style}: CustomHtmlProps) {
     if (!container) {
       return;
     }
+    // Tailwind's preflight sets `img { height: auto }`, which overrides a height="30"
+    // attribute and lets wide logos render at full size; honour the attribute again.
+    container.querySelectorAll<HTMLImageElement>("img[height]").forEach((img) => {
+      const height = parseFloat(img.getAttribute("height") || "");
+      if (height > 0 && !img.style.height) {
+        img.style.height = `${height}px`;
+        img.style.width = "auto";
+      }
+    });
     container.querySelectorAll("script").forEach((oldScript) => {
       const script = document.createElement("script");
       Array.from(oldScript.attributes).forEach((attr) => script.setAttribute(attr.name, attr.value));

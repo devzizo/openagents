@@ -65,6 +65,12 @@ func maskDSN(dsn string) string {
 // sqliteDBPath returns the path for the SQLite database file, always placed
 // next to the executable so the location is predictable regardless of CWD.
 func sqliteDBPath() string {
+	// OPENAGENT_SQLITE_PATH lets container deployments point the database at a
+	// mounted volume so data survives redeploys.
+	if p := os.Getenv("OPENAGENT_SQLITE_PATH"); p != "" {
+		_ = os.MkdirAll(filepath.Dir(p), 0o755)
+		return p
+	}
 	exe, err := os.Executable()
 	if err != nil {
 		return "openagent.db"
